@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "concurrently": "^10.0.7",
+    "peerjs": "^1.5.5"
+  }
+}
