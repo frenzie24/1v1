@@ -11,13 +11,10 @@ function App() {
   const canvas = Canvas;
   const cxn = Connection;
   // override error  cxn.on("error", (err) => console.error("OH FUCK error:", err.type, err));
-  const draw = (ctx) => {
-    ctx.fillStyle = "green";
-    ctx.fillRect(20, 20, 150, 100);
-  };
+  
   return (
     <>
-      <Canvas draw={draw} width={window.innerWidth} height={window.innerHeight} />
+      <Canvas width={window.innerWidth} height={window.innerHeight} />
     </>
   );
 }
