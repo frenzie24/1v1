@@ -23,16 +23,16 @@ class Unit {
         this.timer = 0;
         this.img.onload = () => {
             this.lastFrameTime = performance.now();
-            this.animate();
+             this.animate();
         };
         this.jobsDone;
         this.yesAudio = [];
-        this.img.onerror = () => console.error("Failed to load", peonImg);
+        this.img.onerror = () => console.error("Failed to load", imgSrc);
         this.img.src = imgSrc;
         console.count("Units Created");
     }
     loadAudio = async () => {
-        debugger;
+        ;
         try {
             const audiopath = `./src/assets/sounds/`;
 
@@ -43,7 +43,7 @@ class Unit {
             const ready = new Audio(`${audiopath}PeonReady1.ogg`);
             ready.addEventListener("canplaythrough", (ev) => {
                 console.count("loading audtio");
-                ready.play();
+              //  ready.play();
             });
             for (let i = 1; i < 8; i++) {
                 const audio = new Audio(`${audiopath}PeonWhat${i}.ogg`);
@@ -86,28 +86,28 @@ class Unit {
                 dHeight,
             };
 
-            this.speed = 2;
+            this.speed = 3;
 
             if (!this.reverseFrames) {
                 if (this.frame === this.currentFrames.length - 1) {
-                    this.frame--;
+                    this.frame-=2;
                     this.reverseFrames = true;
                 } else {
                     this.frame++;
                 }
             } else {
                 if (this.frame === 1) {
-                    this.frame++;
+                    this.frame+=2;
                     this.reverseFrames = false;
                 } else {
                     this.frame--;
                 }
             }
 
-            console.log(
+            /*            console.log(
                 `this.frame: ${this.frame}\nthis.reverseFrames: ${this.reverseFrames}`,
             );
-            this.loaded = true;
+  */ this.loaded = true;
 
             //move the peon\
             if (this.moving.x || this.moving.y) {
@@ -117,18 +117,17 @@ class Unit {
     };
 
     checkClicked = (_x, _y) => {
-      //  this.active = true;
+        //  this.active = true;
         const rect = this.context.canvas.getBoundingClientRect();
         const x = _x - rect.left;
         const y = _y - rect.top;
         const { dx, dy, dWidth, dHeight } = this.drawRect;
-        if (x > dx && x < (dx + dWidth) && y > dy && y < (dy + dHeight)) {
-            this.active = true;
-            let idx = (Math.floor(Math.random() * this.audio.length - 1))
+        if (x > dx && x < dx + dWidth && y > dy && y < dy + dHeight) {
+            this.active = false;
+            let idx = Math.floor(Math.random() * this.audio.length - 1);
             this.audio[idx].play();
             return false;
         } else {
-
             this.destination = { x: x, y: y };
             if (x < dx) {
                 this.direction.x = true;
@@ -148,17 +147,22 @@ class Unit {
             }
 
             if (this.moving.x && this.moving.y) {
-                if (this.direction.y && this.direction.x) this.currentFrames = peonanim.walkDiagonalUpLeft.frames;
-                else if (this.direction.y) { this.currentFrames = peonanim.walkDiagonalUpRight.frames; }
-                else if (this.direction.x) this.currentFrames = peonanim.walkDiagonalDownLeft.frames;
-                else { this.currentFrames = peonanim.walkDiagonalDownRight.frames; }
+                if (this.direction.y && this.direction.x)
+                    this.currentFrames = peonanim.walkDiagonalUpLeft.frames;
+                else if (this.direction.y) {
+                    this.currentFrames = peonanim.walkDiagonalUpRight.frames;
+                } else if (this.direction.x)
+                    this.currentFrames = peonanim.walkDiagonalDownLeft.frames;
+                else {
+                    this.currentFrames = peonanim.walkDiagonalDownRight.frames;
+                }
             }
-            const idx = Math.floor(Math.random() * 3)
+            const idx = Math.floor(Math.random() * 3);
             this.yesAudio[idx].play();
 
             return true;
         }
-    }
+    };
 
     isLoaded() {
         return this.loaded;
@@ -187,39 +191,38 @@ class Unit {
     };
 
     update = () => {
-        if (this.active) {
-            
-        }
-        debugger;
         if (this.audio.length === 0) {
-                // const loadPeon = () => {
-              this.loadAudio();
+            // const loadPeon = () => {
+            this.loadAudio();
+            this.animate();
+            //this.timer = undefined
+            this.drawRect = {
+                dx: this.context.canvas.width / 2,
+                dy: this.context.canvas.height / 2,
+            };
+            console.log(this.drawRect)
+            this.active = false;
+            // }
+
+            //   this.timer = setTimeout(loadPeon, 2000);
+
+            //clearTimeout(this.timer);
+
+            /// this.timer = undefined;
+        } else {
+           // if (this.loaded) {
                 this.animate();
-                //this.timer = undefined
-                this.drawRect.dx = this.context.canvas.width / 2;
-                this.drawRect.dy =
-                    this.context.canvas.height - this.drawRect.sHeight * 2.5;
-                this.active = false;
-                // }
-
-                //   this.timer = setTimeout(loadPeon, 2000);
-
-                //clearTimeout(this.timer);
-
-                /// this.timer = undefined;
-            } else {
-                if (this.loaded) {
-                    this.animate();
-                    if (!this.moving.x && !this.moving.y && this.frame !== 0) {
-                        this.frame = 0;
-                        this.reverseFrames = false;
-                        if (this.active) {
-                            this.jobsDone.play();
-                            this.active = false;
-                        } //this.jobsDone.load();
-                    }
+                if (!this.moving.x && !this.moving.y && this.frame !== 0) {
+                    this.frame = 0;
+                    this.reverseFrames = false;
+                    if (this.active) {
+                        this.jobsDone.play();
+                        this.active = false;
+                    } //this.jobsDone.load();
                 }
-            }
+           // }
+        }
+
         //this.draw();
         if (this.debugMode) {
             this.timer += 1;

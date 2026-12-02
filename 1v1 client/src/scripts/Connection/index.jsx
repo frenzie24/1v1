@@ -1,3 +1,3 @@
-import peer from "./Connection";
+import Connection from "./Connection";
 
-export default peer;
+export default Connection;

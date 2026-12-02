@@ -9,12 +9,13 @@ import "./App.css";
 function App() {
   const [count, setCount] = useState(0);
   const canvas = Canvas;
-  const cxn = Connection;
-  // override error  cxn.on("error", (err) => console.error("OH FUCK error:", err.type, err));
+  const [cxn, setCxn] = useState(Connection)
+  // override error  
+  cxn.on("error", (err) => console.error("OH FUCK error:", err.type, err));
   
   return (
     <>
-      <Canvas width={window.innerWidth} height={window.innerHeight} />
+      <Canvas width={window.innerWidth} height={window.innerHeight} connection={cxn}/>
     </>
   );
 }

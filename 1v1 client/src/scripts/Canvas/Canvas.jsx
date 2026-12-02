@@ -1,111 +1,80 @@
-// src/components/Canvas.js
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import PropTypes from "prop-types";
 import Unit from "../Unit";
+import peonImg from "../../assets/peon-john.png"; // real URL from the bundler
 
-import peonImg from "../../assets/peon-john.png";
+const Canvas = ({ height, width, connection }) => {
+    const canvasRef = useRef(null);
+    const unitsRef = useRef([]);
+    const musicRef = useRef(null);
 
-//import '../style.css';
-const Canvas = ({ draw, height, width, handleClick }) => {
-    const [Width, setWidth] = useState(width);
-    const canvas = React.useRef();
-    // const context = canvas.current.getContext("2d");
-    // create units array
-    const [units, setUnits] = useState([]);
-    const [firstRun, setFirstRun] = useState(true);
-    const gameLoop = (context) => {
-        if (!firstRun) {
-            setInterval(() => {
-                context.fillStyle = "blue";
-                context.fillRect(0, 0, width, height);
-                units.forEach(unit => {
-                    ;
-                    unit.update();
-                    unit.draw()
+    // create units + run the game loop
+    useEffect(() => {
+        const context = canvasRef.current.getContext("2d");
+        unitsRef.current = [new Unit(context, peonImg)];
+
+        const id = setInterval(() => {
+            context.fillStyle = "black";
+          context.fillRect(0, 0, width, height);
+            unitsRef.current.forEach((unit) => {
+                unit.draw();
+                unit.update();
+            });
+        }, 100);
+
+        return () => clearInterval(id);
+    }, [width, height]);
+
+    // receive peer clicks
+    useEffect(() => {
+        return connection.onData((msg) => {
+            console.log("[canvas] got data:", msg);
+            if (msg?.type === "click") {
+                unitsRef.current.forEach((unit) => {
+                    if (unit.isLoaded()) unit.checkClicked(msg.x, msg.y);
                 });
-                //draw(context);
-                /* if (!units) {
-                    
-                } else {
-                    units.forEach((unit) => {
-                        ;
-                        unit.draw();
-                    });
-                }*/
-            }, 100);
+            }
+        });
+    }, [connection]);
+
+    const handleClick = (e) => {
+        e.preventDefault();
+        const rect = canvasRef.current.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        // send first, so a bug in the local code can't block it
+        connection.send({ type: "click", x, y });
+
+        // start music on the first click only
+        if (!musicRef.current) {
+            const music = new Audio("./src/assets/sounds/Orc02.mp3");
+            music.loop = true;
+            music.volume = 0.25;
+            music.play().catch(console.error);
+            musicRef.current = music;
         }
+
+        unitsRef.current.forEach((unit) => {
+            if (unit.isLoaded()) unit.checkClicked(x, y);
+        });
     };
 
-    function handleClick(e) {
-        if (firstRun) {
-            /*const _music = new Audio("./src/assets/sounds/Orc02.mp3");
-      _music.addEventListener("canplaythrough", (ev) => {
-        console.count('loading audtio')
-        _music.play()
-        _music.volume = 0.25;
-      });
-      _music.addEventListener('ended', function () {
-        _music.currentTime = 0;
-        _music.play();
-      }, false);
-      */
-            setFirstRun(false);
-            const _units = units;
-
-            /*_units.map((peon) => {
-                peon.setActive(true);
-            });*/
-            setMusic(_music);
-            setunits(_units);
-        }
-        e.preventDefault();
-        const x = e.clientX;
-        const y = e.clientY;
-        units.map((unit) => {
-            if (unit.isLoaded()) {
-                unit.setActive(unit.checkClicked(x, y));
-                // music.play();
-            } //else peon.setActive(true);
-            // if (peon.getActive()) //music.play();
-            // else music.pause();
-            // peon.setActive(true);
-        });
-    }
-
-    React.useEffect(() => {
-        if (units) {
-            const context = canvas.current.getContext("2d");
-            // create a unit and add to units array if array is empty
-
-            //unit.draw();
-            gameLoop(context);
-        }
-    }, [firstRun]);
-
-    useEffect(() => {
-        const context = canvas.current.getContext("2d");
-        //if (!firstRun) {
-        const unit = [new Unit(context, peonImg)];
-        setUnits(unit);
-        //}
-        setFirstRun(false);
-    }, []);
-
-    //useEffect(() => {}, [Width]);
     return (
         <canvas
-            ref={canvas}
+            ref={canvasRef}
             id="canvas"
             onClick={handleClick}
-            height={height ? height : "250px"}
-            width={Width}
+            height={height}
+            width={width}
         />
     );
 };
 
 Canvas.propTypes = {
-    //draw: PropTypes.func.isRequired,
     height: PropTypes.number.isRequired,
     width: PropTypes.number.isRequired,
+    connection: PropTypes.object.isRequired,
 };
+
 export default Canvas;
